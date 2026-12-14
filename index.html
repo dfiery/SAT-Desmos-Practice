@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desmos SAT Practice</title>
+<meta name="description" content="Desmos SAT Drills for students and a teacher dashboard for class results, in one site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12161f);--ink:light-dark(#182033,#e7ebf3);--mut:light-dark(#5b6476,#9aa3b5);--line:light-dark(#dfe3ea,#2a3140);--blue:light-dark(#2d70b3,#6ea8e6)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif}
+nav{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:8px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.brand{font:700 18px Lexend,sans-serif;letter-spacing:-.01em;margin-right:auto}
+.tabs{display:flex;gap:4px}
+.tab{color:var(--mut);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:9px;border:1.5px solid transparent}
+.tab:hover{color:var(--ink);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.tab:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.tab[aria-selected=true]{color:var(--blue);border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+main{flex:1;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+iframe[hidden]{display:none}
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">Desmos SAT Practice</span>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <a class="tab" role="tab" id="tab-drills" href="#drills" aria-controls="drills" aria-selected="true">Student Drills</a>
+    <a class="tab" role="tab" id="tab-dashboard" href="#dashboard" aria-controls="dashboard" aria-selected="false">Teacher Dashboard</a>
+  </div>
+</nav>
+<main>
+  <iframe id="drills" role="tabpanel" aria-labelledby="tab-drills" src="drills.html" title="Desmos SAT Drills"></iframe>
+  <iframe id="dashboard" role="tabpanel" aria-labelledby="tab-dashboard" title="Drills Teacher Dashboard" hidden></iframe>
+</main>
+<script>
+(()=>{
+  const ids=['drills','dashboard'];
+  function show(){
+    const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):'drills';
+    ids.forEach(k=>{
+      const f=document.getElementById(k),t=document.getElementById('tab-'+k),on=k===id;
+      // load each page the first time its tab is opened, then keep it alive so work isn't lost when switching
+      if(on&&!f.getAttribute('src'))f.src=k+'.html';
+      f.hidden=!on;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;
+    });
+    document.title=(id==='drills'?'Student Drills':'Teacher Dashboard')+' · Desmos SAT Practice';
+  }
+  addEventListener('hashchange',show);
+  document.querySelector('.tabs').addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    const i=ids.indexOf(location.hash.slice(1)||'drills'),n=ids[(i+(e.key==='ArrowRight'?1:ids.length-1))%ids.length];
+    location.hash=n;document.getElementById('tab-'+n).focus();
+  });
+  show();
+})();
+</script>
+</body>
+</html>

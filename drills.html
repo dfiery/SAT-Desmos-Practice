@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desmos SAT Drills</title>
+<style>[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: study practice for strong juniors and seniors, crisp and test-like
+   IDEA the Desmos calculator itself: expression list beside graph paper, its four pen colours
+   PICTURE a live calculator panel that draws each problem's solution graph after the student answers
+   COLOUR white graph paper, ink navy, Desmos blue leads, red for misses, green for hits, purple accent
+   TYPE Lexend 700 + Inter, JetBrains Mono for typed expressions
+   LAYOUT laptop: title band with level cards, then question card left, calculator right; phone: stacked, question first */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12161f);--ink:light-dark(#182033,#e7ebf3);--mut:light-dark(#5b6476,#9aa3b5);--line:light-dark(#dfe3ea,#2a3140);--soft:light-dark(#f3f5f9,#1a2030);--grid:light-dark(#eef0f4,#1d2330);--grid2:light-dark(#d5dae3,#2c3444);--axis:light-dark(#545c6b,#8d96a8);--blue:light-dark(#2d70b3,#6ea8e6);--red:light-dark(#c74440,#f07a74);--green:light-dark(#388c46,#6cc27a);--purple:light-dark(#6042a6,#a58cf0);--orange:light-dark(#d9650b,#f5a05a);--band:light-dark(#2d70b3,#1c3f66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,3.5vw,44px))}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+h1{font:700 clamp(32px,4.6vw,48px)/1.05 Lexend,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+.lede{margin:0;max-width:60ch;color:#dce8f6}
+.pace{display:flex;gap:28px;flex-wrap:wrap;justify-content:flex-end}
+.pace div{font-size:14px;color:#dce8f6}.pace b{display:block;font:700 34px/1 Lexend,sans-serif;color:#fff;white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.lvl{all:unset;cursor:pointer;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:12px;padding:14px 16px;color:#fff;display:grid;gap:2px}
+.lvl:hover{background:rgba(255,255,255,.16)}.lvl:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lvl[aria-pressed=true]{background:#fff;color:#182033;border-color:#fff}
+.lvl .n{font:600 18px/1.2 Lexend,sans-serif}.lvl .d{font-size:14px;opacity:.85}.lvl .s{font-size:13px;opacity:.8;margin-top:4px}
+.main{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;padding:22px}
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.dot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font:600 12px/23px Inter;text-align:center;color:var(--mut);cursor:pointer;background:none;padding:0}
+.dot.cur{border-color:var(--blue);color:var(--blue);border-width:2px}
+.dot.ok{background:var(--green);border-color:var(--green);color:#fff}.dot.no{background:var(--red);border-color:var(--red);color:#fff}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.tag{background:var(--soft);border-radius:99px;padding:3px 10px;color:var(--purple);font-weight:600}
+.timer{font:600 15px JetBrains Mono,monospace;white-space:nowrap}.timer.over{color:var(--red)}
+.q{font-size:18px;line-height:1.5;margin:14px 0 18px}
+.ch{display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;min-height:24px}
+.opt:hover{border-color:var(--blue)}.opt:focus-visible{outline:2px solid var(--blue)}
+.opt .k{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mut);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}.opt.sel .k{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.right{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.gi{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gi input{font:600 18px JetBrains Mono,monospace;width:12em;padding:10px 12px;border:1.5px solid var(--grid2);border-radius:10px;background:var(--bg);color:var(--ink)}
+.gi input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.gi small{color:var(--mut);font-size:13px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{all:unset;cursor:pointer;padding:11px 20px;border-radius:10px;font-weight:600;background:var(--blue);color:#fff;min-height:22px}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:focus-visible{outline:3px solid var(--purple);outline-offset:2px}.btn[disabled]{opacity:.4;pointer-events:none}
+.fb{margin-top:18px;border-radius:12px;padding:16px;border-left:5px solid var(--green);background:color-mix(in srgb,var(--green) 8%,transparent)}
+.fb.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+.fb h3{margin:0 0 6px;font:600 18px Lexend,sans-serif}.fb p{margin:6px 0}
+.fb .trap{font-size:15px}.cheer{font-weight:600;color:var(--purple)}.fb .t{font-size:14px;color:var(--mut)}
+.tip{margin-top:14px;padding:12px 14px;border:1.5px dashed var(--purple);border-radius:10px;font-size:15px}
+.tip b{color:var(--purple)}
+.calc{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.6fr);min-height:460px;position:sticky;top:16px}
+.ex{border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+.exh{padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;color:var(--mut);font-size:13px}
+.row{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+.row .no{color:var(--mut);font-size:12px;padding-top:2px}
+.row code{font:500 14px/1.45 JetBrains Mono,monospace;overflow-wrap:anywhere;display:block}
+.row .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.row .r{color:var(--mut);font:500 13px JetBrains Mono,monospace;margin-top:4px}
+.row.blank code{color:var(--grid2)}
+.fig{position:relative;min-height:420px;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ov{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--mut);text-align:center;width:min(80%,260px)}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:500 13px Inter,sans-serif}
+.sum h2{font:700 30px/1.1 Lexend,sans-serif;margin:0 0 8px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin:18px 0}
+.big div{background:var(--soft);border-radius:10px;padding:12px}.big b{display:block;font:700 30px/1.1 Lexend,sans-serif;white-space:nowrap}.big span{font-size:13px;color:var(--mut)}
+.moves h2{font:700 28px/1.1 Lexend,sans-serif;margin:0 0 6px}
+.mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:20px}
+.mv div{border-top:3px solid var(--blue);padding-top:10px}
+.mv h3{margin:0 0 4px;font:600 17px Lexend,sans-serif}.mv p{margin:0 0 6px;font-size:15px;color:var(--mut)}
+.mv code{font:500 13px JetBrains Mono,monospace;background:var(--soft);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:600}
+details p,details li{font-size:15px;max-width:75ch}
+.foot{color:var(--mut);font-size:13px}
+.turn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px 32px;border-color:var(--purple);border-width:1.5px}
+.turn h2{font:700 24px/1.1 Lexend,sans-serif;margin:0 0 6px}.turn p{margin:0;color:var(--mut);font-size:15px}
+.tfo{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.tfo label{display:grid;gap:4px;font-size:14px;font-weight:600;flex:1 1 11em}
+.tfo input,#code{font:16px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--grid2);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+#out{grid-column:1/-1}#code{font:500 14px JetBrains Mono,monospace;resize:vertical;overflow-wrap:anywhere}
+@media(max-width:900px){.turn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.calc{position:static}.top{grid-template-columns:minmax(0,1fr)}.pace{justify-content:flex-start}}
+@media(max-width:600px){.levels{grid-template-columns:minmax(0,1fr)}.calc{grid-template-columns:minmax(0,1fr)}.ex{border-right:0;border-bottom:1px solid var(--line)}.fig{min-height:320px}.card{padding:16px}.q{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.curve{stroke-dasharray:3000;stroke-dashoffset:3000;animation:dr 1s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
+</style>
+</head><body>
+
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Desmos SAT Drills</h1>
+    <p class="lede">You already know the math. These drills train the other skill: seeing which questions Desmos can finish in 20 seconds, and typing them in cleanly. Try each one in Desmos first, then check.</p></div>
+    <div class="pace"><div><b>95 s</b>pace per question</div><div><b>24</b>practice questions</div><div><b>22 in 35</b>questions per SAT module</div></div>
+  </div>
+  <div class="levels" id="levels"></div>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="card" id="qcard" aria-live="polite"></section>
+  <section class="calc" aria-label="Desmos-style solution view">
+    <div class="ex"><div class="exh">Expressions</div><div id="ex"></div></div>
+    <div class="fig" id="fig"><svg id="svg"></svg><div class="ov" id="ov">Graph it in your own Desmos first. The solution graph appears here after you check.</div></div>
+  </section>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap card turn">
+  <div><h2>Turn in your progress</h2><p>Type your name and the class your teacher gave you, then make a results code and turn it in where your teacher asks. The code covers every level you've done, so make a fresh one each time.</p></div>
+  <form id="tf" class="tfo">
+    <label for="sn">Your name<input id="sn" maxlength="40" autocomplete="off" placeholder="First name, last initial"></label>
+    <label for="sc">Class<input id="sc" maxlength="24" autocomplete="off" placeholder="e.g. Ortiz P3"></label>
+    <button class="btn" id="mk">Make my results code</button>
+  </form>
+  <div id="out" hidden><textarea id="code" readonly rows="3" aria-label="Your results code"></textarea><div class="acts" style="margin-top:8px"><button class="btn ghost" id="cp" type="button">Copy code</button><span id="cpm" class="foot" style="align-self:center"></span></div></div>
+</div></section>
+
+<section class="band moves" style="background:var(--soft)"><div class="wrap">
+  <h2>The Desmos moves these drills practice</h2>
+  <p style="margin:0;color:var(--mut);max-width:65ch">Each question is tagged with one move. The level summary tells you which moves to review.</p>
+  <div class="mv" id="mv"></div>
+  <details><summary>Notes for teachers</summary>
+    <ul>
+      <li>Level 1 targets the moves every student should have automatic: intersections, zeros, vertices, shading. Level 2 adds sliders, regressions and defined functions. Level 3 is hard-module style, where the trap is usually a window that hides a solution or a parameter question students try to do by hand.</li>
+      <li>Scoring counts the first answer only. Students can still read the full solution and graph after a miss. Using a hint is recorded but not penalized.</li>
+      <li>The page remembers progress in each student's own browser only. Nothing is sent anywhere until a student makes a results code and turns it in. Paste those codes into the teacher dashboard to see the class. "Reset level" clears a student's level.</li>
+      <li>A good routine: students time themselves on a level, then redo only the questions they missed or went over 95 seconds on, typing the Desmos expressions exactly as shown.</li>
+    </ul>
+  </details>
+  <p class="foot">Original practice items written in the style of the digital SAT. The real test uses a Desmos calculator embedded in Bluebook.</p>
+</div></section>
+
+<script>
+{
+const C={b:'--blue',r:'--red',g:'--green',p:'--purple',o:'--orange',k:'--mut'};
+const MOVES={
+ 'Intersect':['Graph both sides as y= and click where they cross. The x-value is the solution.','y=3x-7 and 2x+5y=16'],
+ 'Zeros':['Graph the expression set equal to y and click the x-intercepts.','y=2x^2+3x-20'],
+ 'Vertex':['Click the turning point of a parabola for its max or min.','y=-2x^2+12x-7'],
+ 'Count crossings':['How many solutions? Count intersections. Zoom out before you trust the count.','y=2^x and y=x^2'],
+ 'Shade':['Type inequalities directly. The overlap is the solution region; type points to test them.','y<2x+1'],
+ 'Slider':['Leave the unknown constant as a letter, add the slider, drag until the condition happens.','3x+ky=8'],
+ 'Regression':['Make a table, then type y₁~ with your model. Desmos solves for the constants.','y_1~ax_1^2+bx_1+c'],
+ 'Define f(x)':['Type f(x)= once, then graph f(x−1)+5, f(2x), or evaluate f(7) without retyping.','f(x)=3x^2-12x+2'],
+ 'Lists':['Store data as a list and use mean(), median(), stdev() for statistics questions.','L=[12,15,18]  mean(L)']
+};
+const Q={1:[
+{m:'Intersect',q:'If (x, y) is the solution to the system y = 3x − 7 and 2x + 5y = 16, what is the value of x + y?',a:5,
+ ex:[['y=3x-7','b'],['2x+5y=16','r']],tip:'You don\'t need to rearrange 2x + 5y = 16. Desmos graphs it as typed.',
+ why:'The lines cross at (3, 2), so x + y = 5.',g:{w:[-2,6,-4,6],f:[{f:x=>3*x-7,c:'b'},{f:x=>(16-2*x)/5,c:'r'}],p:[[3,2,'(3, 2)']]}},
+{m:'Zeros',q:'What is the positive solution to 2x<sup>2</sup> + 3x − 20 = 0?',a:2.5,
+ ex:[['y=2x^2+3x-20','b']],tip:'Click the x-intercepts. Desmos shows 2.5; the SAT accepts 2.5 or 5/2.',
+ why:'The intercepts are (−4, 0) and (2.5, 0). The positive solution is 2.5.',g:{w:[-6,4,-25,10],f:[{f:x=>2*x*x+3*x-20,c:'b'}],p:[[-4,0,'(−4, 0)'],[2.5,0,'(2.5, 0)']]}},
+{m:'Vertex',q:'The function f is defined by f(x) = −2x<sup>2</sup> + 12x − 7. What is the maximum value of f?',ch:['3','11','−7','47'],a:1,
+ ex:[['y=-2x^2+12x-7','b']],tip:'Click the top of the parabola. Read the y-coordinate, not the x.',
+ why:'The vertex is (3, 11). The maximum value of f is the output, 11.',
+ tr:{0:'3 is where the maximum happens (the x-coordinate). The question asks for the maximum value, which is y.',2:'−7 is the y-intercept, f(0).',3:'47 comes from squaring −2·3 as +18. Desmos avoids sign slips like this.'},
+ g:{w:[-1,7,-10,14],f:[{f:x=>-2*x*x+12*x-7,c:'b'}],p:[[3,11,'(3, 11)']]}},
+{m:'Count crossings',q:'How many real solutions does the equation x<sup>3</sup> − 4x = 1 have?',ch:['0','1','2','3'],a:3,
+ ex:[['y=x^3-4x','b'],['y=1','r']],tip:'Graph each side separately. Count the crossings.',
+ why:'The horizontal line y = 1 crosses the cubic three times, near x ≈ −1.86, −0.25 and 2.11.',
+ tr:{1:'A cubic always has at least one real solution, but this one has more. Count every crossing.',2:'Look closely between x = −1 and x = 0. There is a third crossing there.',0:'Every cubic crosses every horizontal line at least once.'},
+ g:{w:[-3,3,-6,6],f:[{f:x=>x**3-4*x,c:'b'},{f:x=>1,c:'r'}],p:[[-1.861,1,''],[-0.254,1,''],[2.115,1,'']]}},
+{m:'Intersect',q:'What is the solution to √(x + 7) = x − 5 ?',a:9,
+ ex:[['y=\\sqrt{x+7}','b'],['y=x-5','r']],tip:'Graph each side. Desmos only shows real intersections, so extraneous solutions never appear.',
+ why:'Squaring gives x² − 11x + 18 = 0, so x = 2 or x = 9. But x = 2 makes the right side −3, so it is extraneous. The graphs cross only at (9, 4).',
+ g:{w:[-8,12,-4,8],f:[{f:x=>Math.sqrt(x+7),c:'b'},{f:x=>x-5,c:'r'}],p:[[9,4,'(9, 4)']]}},
+{m:'Regression',q:'The function f is linear, with f(2) = 11 and f(6) = 23. What is the value of f(10)?',a:35,
+ ex:[['table: x₁ 2, 6 · y₁ 11, 23','k'],['y_1~mx_1+b','b','m = 3, b = 5'],['f(x)=3x+5 → f(10)','p','= 35']],tip:'Two points make a table. Regression finds m and b instantly.',
+ why:'The slope is (23 − 11)/(6 − 2) = 3, so f(x) = 3x + 5 and f(10) = 35.',
+ g:{w:[-1,12,-2,40],f:[{f:x=>3*x+5,c:'b'}],d:[[2,11],[6,23]],p:[[10,35,'(10, 35)']]}},
+{m:'Intersect',q:'A machine is worth V(t) = 1200(0.85)<sup>t</sup> dollars t years after purchase. After how many whole years will its value first be less than $500?',a:6,
+ ex:[['y=1200(0.85)^x','b'],['y=500','r']],tip:'The default window is too small. Zoom out or set y up to 1300 before you look for the crossing.',
+ why:'The curves cross at x ≈ 5.39. After 5 years V ≈ $532, after 6 years V ≈ $453, so the answer is 6.',
+ g:{w:[0,10,0,1300],f:[{f:x=>1200*0.85**x,c:'b'},{f:x=>500,c:'r'}],p:[[5.387,500,'(5.39, 500)']]}},
+{m:'Shade',q:'Which point (x, y) is a solution to the system y &lt; 2x + 1 and y &gt; −x + 4?',ch:['(0, 5)','(3, 4)','(1, 1)','(2, 6)'],a:1,
+ ex:[['y<2x+1','b'],['y>-x+4','r'],['(0,5), (3,4), (1,1), (2,6)','k']],tip:'Type the inequalities and the four points. The answer is the only point in the double-shaded region.',
+ why:'(3, 4): 4 &lt; 7 and 4 &gt; 1. Both are true, so it sits in the overlap.',
+ tr:{0:'(0, 5) satisfies y &gt; −x + 4 but 5 &lt; 1 is false.',2:'(1, 1) satisfies y &lt; 2x + 1 but 1 &gt; 3 is false.',3:'(2, 6) fails y &lt; 2x + 1 since 6 &lt; 5 is false.'},
+ g:{w:[-2,6,-2,8],f:[{f:x=>2*x+1,c:'b',dash:1,sh:'b'},{f:x=>-x+4,c:'r',dash:1,sh:'a'}],d:[[0,5],[1,1],[2,6]],p:[[3,4,'(3, 4)']]}}
+],2:[
+{m:'Slider',q:'In the system 3x + ky = 8 and 6x − 4y = 5, k is a constant. For what value of k does the system have no solution?',a:-2,
+ ex:[['3x+ky=8','b'],['6x-4y=5','r'],['k=-2','p','slider']],tip:'Type 3x+ky=8 and click "add slider" for k. Drag until the lines are parallel.',
+ why:'No solution means parallel, distinct lines. Matching ratios 3/6 = k/(−4) gives k = −2. The constants 8 and 5 don\'t match that ratio, so the lines are distinct.',
+ g:{w:[-2,6,-6,6],f:[{f:x=>(3*x-8)/2,c:'b'},{f:x=>(6*x-5)/4,c:'r'}],p:[]}},
+{m:'Regression',q:'A quadratic function f satisfies f(0) = 4, f(1) = 3 and f(3) = 7. What is the value of f(5)?',a:19,
+ ex:[['table: x₁ 0, 1, 3 · y₁ 4, 3, 7','k'],['y_1~ax_1^2+bx_1+c','b','a = 1, b = −2, c = 4'],['f(5)','p','= 19']],tip:'Three points pin down a quadratic exactly. Quadratic regression gives a, b and c with no algebra.',
+ why:'f(x) = x² − 2x + 4, so f(5) = 25 − 10 + 4 = 19.',
+ g:{w:[-2,6,-1,22],f:[{f:x=>x*x-2*x+4,c:'b'}],d:[[0,4],[1,3],[3,7]],p:[[5,19,'(5, 19)']]}},
+{m:'Slider',q:'The line y = 4x + k intersects the parabola y = x<sup>2</sup> + 2x + 6 at exactly one point. What is the value of k?',a:5,
+ ex:[['y=x^2+2x+6','b'],['y=4x+k','r'],['k=5','p','slider']],tip:'Slide k until the line just touches the parabola. Set the slider step to 1 to land on it exactly.',
+ why:'Setting them equal: x² − 2x + (6 − k) = 0. One solution means the discriminant 4 − 4(6 − k) = 0, so k = 5. The tangent point is (1, 9).',
+ g:{w:[-4,4,-2,16],f:[{f:x=>x*x+2*x+6,c:'b'},{f:x=>4*x+5,c:'r'}],p:[[1,9,'(1, 9)']]}},
+{m:'Intersect',q:'In the xy-plane, the graph of x<sup>2</sup> + y<sup>2</sup> − 6x + 8y = 11 is a circle. What is the radius of the circle?',ch:['√11','6','11','36'],a:1,
+ ex:[['x^2+y^2-6x+8y=11','b']],tip:'Desmos graphs the equation as typed. Click the leftmost and rightmost points: they are 12 apart.',
+ why:'Completing the square: (x − 3)² + (y + 4)² = 36. The radius is √36 = 6.',
+ tr:{0:'√11 forgets the constants added when completing the square (9 and 16).',3:'36 is r², not r.',2:'11 is the constant on the right before completing the square.'},
+ g:{w:[-5,11,-11,3],eq:1,f:[{p:t=>[3+6*Math.cos(t),-4+6*Math.sin(t)],c:'b'}],p:[[3,-4,'center (3, −4)'],[-3,-4,'(−3, −4)'],[9,-4,'(9, −4)']]}},
+{m:'Slider',q:'In the xy-plane, the graph of y = x<sup>2</sup> − 10x + c has no x-intercepts. Which of the following could be the value of c?',ch:['15','20','25','30'],a:3,
+ ex:[['y=x^2-10x+c','b'],['c=30','p','slider']],tip:'Drag c and watch the vertex rise. It lifts off the x-axis once c passes 25.',
+ why:'The vertex is at x = 5, with y = c − 25. No x-intercepts means c − 25 &gt; 0, so c &gt; 25. Only 30 works.',
+ tr:{2:'At c = 25 the vertex sits exactly on the x-axis: one intercept, not zero.',0:'At c = 15 the parabola dips below the axis and crosses twice.',1:'At c = 20 the vertex is at (5, −5), so there are two intercepts.'},
+ g:{w:[-1,11,-4,14],f:[{f:x=>x*x-10*x+25,c:'k',dash:1},{f:x=>x*x-10*x+30,c:'b'}],p:[[5,5,'vertex (5, 5)']]}},
+{m:'Regression',q:'A bacteria culture is modeled by N = a·b<sup>t</sup>. The table shows N = 50 at t = 0, N = 200 at t = 2 and N = 800 at t = 4. According to the model, what is N at t = 7?',a:6400,
+ ex:[['table: x₁ 0, 2, 4 · y₁ 50, 200, 800','k'],['y_1~ab^{x_1}','b','a = 50, b = 2'],['50·2^7','p','= 6400']],tip:'Exponential regression: y₁~ab^{x₁}. Then evaluate at 7. Zoom the y-axis out to see the point.',
+ why:'N quadruples every 2 days, so b = 2 and a = 50. N(7) = 50·2⁷ = 6400.',
+ g:{w:[-0.5,8,-400,7000],f:[{f:x=>50*2**x,c:'b'}],d:[[0,50],[2,200],[4,800]],p:[[7,6400,'(7, 6400)']]}},
+{m:'Intersect',q:'How many integers x satisfy |2x − 5| &lt; 7 ?',ch:['5','6','7','12'],a:1,
+ ex:[['y=|2x-5|','b'],['y=7','r']],tip:'The V is below the line between the crossings. List the integers strictly between them.',
+ why:'The graphs cross at x = −1 and x = 6. Strictly between are 0, 1, 2, 3, 4, 5: six integers.',
+ tr:{2:'The inequality is strict, so the endpoints −1 and 6 don\'t count. Seven includes one of them.',0:'Don\'t forget 0.',3:'12 is the distance between the crossings times two, not a count of integers.'},
+ g:{w:[-3,8,-2,10],f:[{f:x=>Math.abs(2*x-5),c:'b'},{f:x=>7,c:'r'}],p:[[-1,7,'(−1, 7)'],[6,7,'(6, 7)']]}},
+{m:'Define f(x)',q:'The function f is defined by f(x) = 3x<sup>2</sup> − 12x + 2. The function g is defined by g(x) = f(x − 1) + 5. What is the minimum value of g?',a:-5,
+ ex:[['f(x)=3x^2-12x+2','k'],['g(x)=f(x-1)+5','b']],tip:'Type f exactly as given, then g in terms of f. Click g\'s vertex. No expanding needed.',
+ why:'f has its minimum at (2, −10). Shifting right 1 and up 5 moves it to (3, −5), so the minimum of g is −5.',
+ g:{w:[-1,6,-12,10],f:[{f:x=>3*x*x-12*x+2,c:'k',dash:1},{f:x=>3*(x-1)**2-12*(x-1)+7,c:'b'}],p:[[3,-5,'(3, −5)']]}}
+],3:[
+{m:'Slider',q:'The equation 2x<sup>2</sup> − 8x + k = 0 has two real solutions, and the positive difference between them is 6. What is the value of k?',a:-10,
+ ex:[['y=2x^2-8x+k','b'],['k=-10','p','slider']],tip:'The parabola\'s axis is fixed at x = 2, so you need zeros at 2 − 3 and 2 + 3. Slide k until it crosses at −1 and 5.',
+ why:'The roots are symmetric about x = 2, so they must be −1 and 5. Then k = 2(−1)(5)·... more simply 2(x + 1)(x − 5) = 2x² − 8x − 10, so k = −10.',
+ g:{w:[-3,7,-20,10],f:[{f:x=>2*x*x-8*x-10,c:'b'}],p:[[-1,0,'(−1, 0)'],[5,0,'(5, 0)']]}},
+{m:'Count crossings',q:'How many real solutions does the equation 2<sup>x</sup> = x<sup>2</sup> have?',ch:['1','2','3','4'],a:2,
+ ex:[['y=2^x','b'],['y=x^2','r']],tip:'The default window hides (4, 16). Always zoom out before you count.',
+ why:'The curves cross at x ≈ −0.77, x = 2 and x = 4. Beyond 4, 2ˣ grows faster and they never meet again.',
+ tr:{1:'You probably found x = 2 and the negative one, but (4, 16) is off the default screen. Zoom out.',0:'There is one negative crossing, but two more on the right.',3:'After x = 4 the exponential stays above the parabola forever.'},
+ g:{w:[-3,5.5,-2,18],f:[{f:x=>2**x,c:'b'},{f:x=>x*x,c:'r'}],p:[[-0.767,0.588,''],[2,4,'(2, 4)'],[4,16,'(4, 16)']]}},
+{m:'Slider',q:'The line y = x + k is tangent to the circle x<sup>2</sup> + y<sup>2</sup> = 18, and k &gt; 0. What is the value of k?',a:6,
+ ex:[['x^2+y^2=18','b'],['y=x+k','r'],['k=6','p','slider']],tip:'Slide k up until the line just grazes the circle. The touch point is (−3, 3).',
+ why:'The distance from the center (0, 0) to the line x − y + k = 0 is k/√2. Tangent means that equals the radius √18, so k = √36 = 6.',
+ g:{w:[-8,6,-6,8],eq:1,f:[{p:t=>[Math.sqrt(18)*Math.cos(t),Math.sqrt(18)*Math.sin(t)],c:'b'},{f:x=>x+6,c:'r'}],p:[[-3,3,'(−3, 3)']]}},
+{m:'Regression',q:'A parabola in the xy-plane has its vertex at (3, −8) and passes through the point (5, 4). What is the y-coordinate of the parabola\'s y-intercept?',a:19,
+ ex:[['table: x₁ 5 · y₁ 4','k'],['y_1~a(x_1-3)^2-8','b','a = 3'],['y=3(x-3)^2-8','p']],tip:'Build the vertex form into the regression. One point is enough to find a.',
+ why:'4 = a(5 − 3)² − 8 gives a = 3. At x = 0, y = 3(9) − 8 = 19.',
+ g:{w:[-2,7,-10,22],f:[{f:x=>3*(x-3)**2-8,c:'b'}],d:[[3,-8],[5,4]],p:[[0,19,'(0, 19)']]}},
+{m:'Intersect',q:'Town P has a population modeled by P(t) = 800(1.06)<sup>t</sup> and town Q by Q(t) = 1500(1.02)<sup>t</sup>, where t is years since 2020. To the nearest whole year, at what value of t are the populations equal?',a:16,
+ ex:[['y=800(1.06)^x','b'],['y=1500(1.02)^x','r']],tip:'Both curves start far above the default window. Set x from 0 to 25 and y from 0 to 3500.',
+ why:'The curves cross at about (16.34, 2073), so t ≈ 16.',
+ g:{w:[0,25,0,3500],f:[{f:x=>800*1.06**x,c:'b'},{f:x=>1500*1.02**x,c:'r'}],p:[[16.342,2073,'(16.34, 2073)']]}},
+{m:'Slider',q:'In the system ax + 6y = 12 and 2x + 3y = b, a and b are constants. If the system has infinitely many solutions, what is the value of a + b?',a:10,
+ ex:[['ax+6y=12','b'],['2x+3y=b','r'],['a=4, b=6','p','sliders']],tip:'Two sliders. Drag until the red line disappears under the blue one.',
+ why:'Infinitely many solutions means the same line. Multiplying 2x + 3y = b by 2 gives 4x + 6y = 2b, so a = 4 and 2b = 12, b = 6. a + b = 10.',
+ g:{w:[-2,5,-2,4],f:[{f:x=>(12-4*x)/6,c:'b'},{f:x=>(6-2*x)/3,c:'r',dash:1}],p:[]}},
+{m:'Lists',q:'A data set is 12, 15, 15, 18, 20, 22, 45. When the value 45 is removed, by how much does the mean decrease?',a:4,
+ ex:[['L=[12,15,15,18,20,22,45]','k'],['mean(L)','b','= 21'],['mean(L[1...6])','r','= 17']],tip:'Type the data once as a list. L[1...6] takes the first six values.',
+ why:'The mean goes from 147/7 = 21 to 102/6 = 17, a decrease of 4.',
+ g:{w:[8,48,-1,4],f:[],dots:[12,15,15,18,20,22,45],p:[[21,0,'mean 21'],[17,0,'mean 17']]}},
+{m:'Define f(x)',q:'The function f is defined by f(x) = (x − 2)(x − 8). The function g is defined by g(x) = f(2x). For what value of x does g reach its minimum?',a:2.5,
+ ex:[['f(x)=(x-2)(x-8)','k'],['g(x)=f(2x)','b']],tip:'Define f, then graph f(2x). A horizontal compression by 2 halves the x-coordinate of the vertex.',
+ why:'f has its minimum at x = 5. g(x) = f(2x) reaches it when 2x = 5, so x = 2.5. Desmos shows the vertex at (2.5, −9).',
+ g:{w:[-1,10,-12,12],f:[{f:x=>(x-2)*(x-8),c:'k',dash:1},{f:x=>(2*x-2)*(2*x-8),c:'b'}],p:[[2.5,-9,'(2.5, −9)']]}}
+]};
+Q[3][0].why='The roots are symmetric about the axis x = 2, so they must be −1 and 5. Then 2x² − 8x + k = 2(x + 1)(x − 5) = 2x² − 8x − 10, so k = −10.';
+const LV={1:['Level 1','Core moves','Intersections, zeros, vertices, shading'],2:['Level 2','Sliders & regressions','Parameters, tables, defined functions'],3:['Level 3','Hard module','Hidden solutions and tougher parameters']};
+let S={lv:1,i:{1:0,2:0,3:0},r:{1:[],2:[],3:[]}};
+try{const s=JSON.parse(localStorage.getItem('dsd')||'null');if(s&&s.r)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem('dsd',JSON.stringify(S))}catch(e){}};
+let sel=null,done=false,hinted=false,t0=0,tick=null,cur=null;
+const $=id=>document.getElementById(id);
+const col=c=>getComputedStyle(document.documentElement).getPropertyValue(C[c]||'--ink');
+function levels(){$('levels').innerHTML=[1,2,3].map(l=>{const r=S.r[l].filter(Boolean),ok=r.filter(x=>x.ok).length;return `<button class="lvl" aria-pressed="${S.lv==l}" data-l="${l}"><span class="d">${LV[l][0]}</span><span class="n">${LV[l][1]}</span><span class="d">${LV[l][2]}</span><span class="s">${r.length?ok+' of '+r.length+' correct':'Not started'} · 8 questions</span></button>`}).join('');
+ document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.l;save();levels();show()})}
+function fmt(n){return (n<0?'−':'')+Math.abs(n)}
+function show(){
+ clearInterval(tick);const l=S.lv,i=S.i[l];
+ if(i>=8){summary();return}
+ const q=Q[l][i];cur=q;sel=null;hinted=false;const prev=S.r[l][i];done=false;
+ const dots=Q[l].map((_,k)=>{const r=S.r[l][k];return `<button class="dot ${k==i?'cur':''} ${r?(r.ok?'ok':'no'):''}" data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`}).join('');
+ const body=q.ch?`<div class="ch" role="radiogroup">${q.ch.map((c,k)=>`<button class="opt" role="radio" aria-checked="false" data-k="${k}"><span class="k">${'ABCD'[k]}</span><span>${c}</span></button>`).join('')}</div>`
+  :`<div class="gi"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer"><small>Grid-in: decimals, fractions like 5/2, or negatives</small></div>`;
+ $('qcard').innerHTML=`<div class="prog">${dots}</div><div class="meta"><span>${LV[l][0]} · Question ${i+1} of 8</span><span class="tag">${q.m}</span><span class="timer" id="tm">0:00</span></div>
+ <div class="q">${q.q}</div>${body}<div id="tipbox"></div>
+ <div class="acts"><button class="btn" id="chk" ${q.ch?'disabled':''}>Check answer</button><button class="btn ghost" id="hint">Show the Desmos move</button></div><div id="fb"></div>`;
+ document.querySelectorAll('.dot').forEach(d=>d.onclick=()=>{S.i[l]=+d.dataset.k;save();show()});
+ document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(done)return;sel=+o.dataset.k;document.querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',x==o);x.setAttribute('aria-checked',x==o)});$('chk').disabled=false});
+ const inp=$('ans');if(inp){inp.oninput=()=>{$('chk').disabled=!inp.value.trim()};inp.onkeydown=e=>{if(e.key=='Enter'&&inp.value.trim())check()};$('chk').disabled=true}
+ $('chk').onclick=check;$('hint').onclick=hint;
+ exprs(false);plot(false);
+ t0=Date.now();tick=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000),e=$('tm');if(!e)return;e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');e.classList.toggle('over',s>95)},500);
+ if(prev)note(prev);
+}
+function note(prev){$('fb').innerHTML=`<p class="foot" style="margin-top:12px">You answered this before (${prev.ok?'correct':'missed'}, ${prev.t} s). Answer again to practice; your first score is kept.</p>`}
+function hint(){hinted=true;exprs(true);$('tipbox').innerHTML=`<div class="tip"><b>Desmos move · ${cur.m}.</b> ${cur.tip}</div>`;$('hint').disabled=true}
+function parse(s){s=s.trim().replace(/[−–]/g,'-').replace(/\s/g,'');if(s.includes('/')){const[a,b]=s.split('/').map(Number);return b?a/b:NaN}return Number(s)}
+function check(){
+ if(done)return;const q=cur,l=S.lv,i=S.i[l];clearInterval(tick);done=true;
+ const t=Math.round((Date.now()-t0)/1000);let ok;
+ if(q.ch){ok=sel===q.a;document.querySelectorAll('.opt').forEach(o=>{const k=+o.dataset.k;if(k===q.a)o.classList.add('right');else if(k===sel)o.classList.add('wrong')})}
+ else{const v=parse($('ans').value);ok=Math.abs(v-q.a)<1e-3;$('ans').disabled=true}
+ if(!S.r[l][i])S.r[l][i]={ok,t,h:hinted};save();levels();
+ const trap=!ok&&q.ch&&q.tr&&q.tr[sel]?`<p class="trap"><b>Why ${q.ch[sel]} is tempting:</b> ${q.tr[sel]}</p>`:'';
+ const ans=q.ch?q.ch[q.a]:fmt(q.a);
+ const pace=t<=95?`${t} s, inside the 95 s pace.`:`${t} s, over the 95 s pace. Redo this one by typing the expressions shown.`;
+ let st=0;for(let k=i;k>=0;k--){const x=k==i?{ok}:S.r[l][k];if(x&&x.ok)st++;else break}
+ const pk=a=>a[Math.floor(Math.random()*a.length)];
+ const cheer=ok?(STREAK[st]||(t<=45?pk(FAST):pk(PRAISE))):pk(MISS);
+ $('fb').innerHTML=`<div class="fb ${ok?'':'no'}"><h3>${ok?'Correct!':'Not this time. The answer is '+ans+'.'}</h3><p class="cheer">${cheer}</p>${trap}<p>${q.why}</p>${hinted?'':`<p><b>Desmos move · ${q.m}:</b> ${q.tip}</p>`}<p class="t">${pace}</p></div>`;
+ $('chk').outerHTML=`<button class="btn" id="nx">${i<7?'Next question':'See level results'}</button>`;$('nx').onclick=()=>{S.i[l]=i+1;save();show()};$('nx').focus();
+ $('hint').disabled=true;exprs(true);plot(true);
+}
+const PRAISE=['Nice work. That\'s exactly the move.','Clean solve. Desmos did the heavy lifting and you knew how to ask it.','Exactly right. That\'s a point you\'ll get on test day.','You made that look easy.','Solid. Keep that same routine on the next one.'];
+const FAST=['Correct in under 45 seconds. That\'s time saved for the hard questions.','Fast and right. That\'s test-day form.','Quick work. Banking time like this is how you finish a module calmly.'];
+const STREAK={3:'Three in a row. You\'re finding your rhythm.',5:'Five straight! You\'re reading these questions like a pro.',8:'Eight for eight. A perfect level!'};
+const MISS=['Good attempt. This trap catches a lot of strong students, and now you\'ve seen it before test day.','Misses in practice are the cheap ones. Read the move below and it\'s yours next time.','You\'re closer than you think. Type the expressions below into Desmos and watch it click.','Every miss here is one you won\'t make on the real thing. Check the explanation and keep going.'];
+function summary(){
+ const l=S.lv,r=S.r[l];const ans=r.filter(Boolean),ok=ans.filter(x=>x.ok).length,avg=ans.length?Math.round(ans.reduce((a,x)=>a+x.t,0)/ans.length):0,over=ans.filter(x=>x.t>95).length;
+ const miss=[...new Set(Q[l].filter((q,k)=>r[k]&&(!r[k].ok||r[k].t>95)).map(q=>q.m))];
+ $('qcard').innerHTML=`<div class="sum"><h2>${LV[l][1]}: ${ok} of 8</h2><p class="cheer" style="margin:0">${ok==8?'Perfect level! You\'re ready for the next challenge.':ok>=6?'Strong work. You clearly know these moves. Clean up the misses and you\'ve got this level.':ok>=4?'Good progress. Half the battle is knowing which tool to reach for, and you\'re building that. Review the moves below and try again.':'Every expert started here. Rework the misses with the Desmos moves shown, then retake the level. You\'ll see the difference.'}${l==3&&[1,2,3].every(x=>S.r[x].filter(Boolean).length==8)?' You\'ve finished all three levels. That\'s real test prep. Remember to turn in your results code below.':' Remember to turn in your results code below.'}</p>
+ <div class="big"><div><b>${ok}/8</b><span>correct, first try</span></div><div><b>${avg} s</b><span>average time</span></div><div><b>${over}</b><span>over 95 s</span></div></div>
+ <p><b>Moves to review:</b> ${miss.length?miss.join(', '):'none. Every question was correct and on pace.'}</p>
+ <div class="acts">${l<3?`<button class="btn" id="up">Go to ${LV[l+1][0]}</button>`:''}<button class="btn ghost" id="rv">Review questions</button><button class="btn ghost" id="rs">Reset level</button></div></div>`;
+ if($('up'))$('up').onclick=()=>{S.lv=l+1;save();levels();show()};
+ $('rv').onclick=()=>{S.i[l]=0;save();show()};
+ $('rs').onclick=()=>{const b=$('rs');if(b.dataset.c){S.r[l]=[];S.i[l]=0;save();levels();show()}else{b.dataset.c=1;b.textContent='Tap again to clear scores'}};
+ $('ex').innerHTML='';plotEmpty();
+}
+function exprs(on){const q=cur;$('ex').innerHTML=q.ex.map((e,k)=>on?`<div class="row"><span class="no">${k+1}</span><div><code><span class="sw" style="background:var(${C[e[1]]})"></span>${e[0]}</code>${e[2]?`<div class="r">${e[2]}</div>`:''}</div></div>`:`<div class="row blank"><span class="no">${k+1}</span><code>…</code></div>`).join('')}
+let G=null,R=false;const svg=$('svg'),fig=$('fig');
+function plotEmpty(){G=null;draw();$('ov').hidden=true}
+function plot(r){G=cur.g;R=r;$('ov').hidden=r;draw()}
+function nice(span,px){const raw=span/(px/70),p=10**Math.floor(Math.log10(raw)),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ if(!G){svg.innerHTML='';return}
+ let[x0,x1,y0,y1]=G.w;
+ if(G.eq){const s=Math.max((x1-x0)/W,(y1-y0)/H),cx=(x0+x1)/2,cy=(y0+y1)/2;x0=cx-s*W/2;x1=cx+s*W/2;y0=cy-s*H/2;y1=cy+s*H/2}
+ const X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/(y1-y0)*H;
+ const sx=nice(x1-x0,W),sy=G.eq?sx:nice(y1-y0,H);let o='';
+ const ax=Math.min(Math.max(Y(0),14),H-6),ay=Math.min(Math.max(X(0),4),W-30);
+ for(let v=Math.ceil(x0/sx)*sx;v<=x1;v+=sx){const px=X(v);o+=`<line x1="${px}" x2="${px}" y1="0" y2="${H}" stroke="var(--grid2)" stroke-width="${Math.abs(v)<1e-9?0:1}"/>`;if(Math.abs(v)>1e-9&&px>20&&px<W-20)o+=`<text x="${px}" y="${ax+16>H?ax-6:ax+16}" text-anchor="middle" fill="var(--axis)">${fmt(+v.toFixed(6))}</text>`}
+ for(let v=Math.ceil(y0/sy)*sy;v<=y1;v+=sy){const py=Y(v);o+=`<line y1="${py}" y2="${py}" x1="0" x2="${W}" stroke="var(--grid2)" stroke-width="${Math.abs(v)<1e-9?0:1}"/>`;if(Math.abs(v)>1e-9&&py>14&&py<H-10)o+=`<text x="${ay+6}" y="${py+4}" fill="var(--axis)">${fmt(+v.toFixed(6))}</text>`}
+ if(y0<=0&&y1>=0)o+=`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--axis)" stroke-width="1.5"/>`;
+ if(x0<=0&&x1>=0)o+=`<line y1="0" y2="${H}" x1="${X(0)}" x2="${X(0)}" stroke="var(--axis)" stroke-width="1.5"/>`;
+ if(R){
+  const lo=y0-(y1-y0)*3,hi=y1+(y1-y0)*3,N=Math.max(240,W);
+  G.f.forEach(c=>{let d='',pen=false,pts=[];
+   if(c.p){for(let k=0;k<=N;k++){const[a,b]=c.p(k/N*2*Math.PI);d+=(k?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1)}}
+   else for(let k=0;k<=N;k++){const x=x0+(x1-x0)*k/N,y=c.f(x);if(!isFinite(y)){pen=false;continue}const yy=Math.min(hi,Math.max(lo,y));pts.push([x,yy]);d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(yy).toFixed(1);pen=true}
+   if(c.sh&&pts.length){const e=c.sh=='a'?Math.min(-1,Y(hi)):Math.max(H+1,Y(lo));o+=`<path d="${d}L${X(pts.at(-1)[0])} ${e}L${X(pts[0][0])} ${e}Z" fill="var(${C[c.c]})" opacity=".13"/>`}
+   o+=`<path class="curve" d="${d}" fill="none" stroke="var(${C[c.c]})" stroke-width="${c.c=='k'?2:3}" ${c.dash?'stroke-dasharray="8 6" style="animation:none;stroke-dasharray:8 6"':''} stroke-linecap="round" opacity="${c.c=='k'?.7:1}"/>`});
+  (G.d||[]).forEach(([a,b])=>o+=`<circle cx="${X(a)}" cy="${Y(b)}" r="5" fill="var(--mut)"/>`);
+  if(G.dots){const seen={};G.dots.forEach(v=>{seen[v]=(seen[v]||0)+1;o+=`<circle cx="${X(v)}" cy="${Y(0.45*seen[v]+0.2)}" r="7" fill="var(--blue)"/>`})}
+  G.p.forEach(([a,b,t],k)=>{const px=X(a),py=Y(b),right=px<W-120;o+=`<circle cx="${px}" cy="${py}" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>`;if(t){const ly=G.dots?py+22+k*0:py-10;o+=`<text x="${px+(right?10:-10)}" y="${G.dots?(k?py+38:py+20):py-10}" text-anchor="${right?'start':'end'}" fill="var(--ink)" style="font-weight:600">${t}</text>`}});
+ }
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+$('mv').innerHTML=Object.entries(MOVES).map(([k,v])=>`<div><h3>${k}</h3><p>${v[0]}</p><code>${v[1]}</code></div>`).join('');
+function ck(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return (h%65536).toString(16).padStart(4,'0')}
+function enc(){const r=[1,2,3].map(l=>Array.from({length:8},(_,k)=>{const x=S.r[l][k];return x?(x.h?(x.ok?'c':'x'):(x.ok?'C':'X'))+x.t:'-'}).join(',')).join('|');
+ const j=JSON.stringify({v:1,n:$('sn').value.trim(),c:$('sc').value.trim(),ts:Date.now(),r});
+ const b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return 'DSD-'+b+'-'+ck(b)}
+try{const p=JSON.parse(localStorage.getItem('dsd-me')||'{}');$('sn').value=p.n||'';$('sc').value=p.c||''}catch(e){}
+$('tf').onsubmit=e=>{e.preventDefault();const n=$('sn').value.trim(),c=$('sc').value.trim();
+ if(!n||!c){$('cpm').textContent='';$('out').hidden=false;$('code').value='';$('code').placeholder='Add your name and class first.';return}
+ try{localStorage.setItem('dsd-me',JSON.stringify({n,c}))}catch(e){}
+ const done=[1,2,3].reduce((a,l)=>a+S.r[l].filter(Boolean).length,0);
+ $('out').hidden=false;$('code').value=enc();$('cpm').textContent=done+' of 24 questions answered are in this code.'};
+$('cp').onclick=async()=>{$('code').select();try{await navigator.clipboard.writeText($('code').value);$('cpm').textContent='Copied. Paste it where your teacher asked.'}catch(e){$('cpm').textContent='Copy did not work here. The code is selected: press Ctrl+C or Cmd+C.'}};
+levels();show();
+}
+</script>
+
+</body></html>

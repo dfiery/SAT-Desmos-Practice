@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Drills Teacher Dashboard</title>
+<style>[hidden]{display:none!important}</style>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a teacher's gradebook view, dense and ordered
+   IDEA the drills' Desmos calculator palette turned into a class gradebook grid
+   PICTURE a student-by-question heatmap of all 24 drills, with per-question percent correct beneath
+   COLOUR white ground, navy ink, Desmos blue leads, green right, red missed, purple for moves
+   TYPE Lexend 700 + Inter
+   LAYOUT laptop: navy band with title and paste box side by side, figures row, heatmap full width, then moves and missed questions in two columns; phone: stacked, heatmap scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12161f);--ink:light-dark(#182033,#e7ebf3);--mut:light-dark(#5b6476,#9aa3b5);--line:light-dark(#dfe3ea,#2a3140);--soft:light-dark(#f3f5f9,#1a2030);--blue:light-dark(#2d70b3,#6ea8e6);--red:light-dark(#c74440,#f07a74);--green:light-dark(#388c46,#6cc27a);--purple:light-dark(#6042a6,#a58cf0);--band:light-dark(#1e3a5f,#0f2238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(22px,3vw,40px))}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 40px;align-items:start}
+h1{font:700 clamp(30px,4vw,44px)/1.05 Lexend,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+.lede{margin:0 0 12px;color:#d3deec;max-width:56ch}
+.pill{display:inline-block;border-radius:99px;padding:4px 12px;font-size:14px;background:rgba(255,255,255,.14);color:#fff}
+.paste{background:var(--bg);color:var(--ink);border-radius:14px;padding:16px}
+.paste label{font-weight:600;font-size:15px}
+textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:6px;resize:vertical}
+textarea:focus{outline:2px solid var(--blue)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{all:unset;cursor:pointer;padding:10px 18px;border-radius:10px;font-weight:600;background:var(--blue);color:#fff}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}.btn.sm{padding:6px 10px;font-size:14px}
+.btn:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.msg{font-size:14px;color:var(--mut)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{all:unset;cursor:pointer;border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:26px}
+.figs div{border-top:3px solid var(--blue);padding-top:8px}.figs b{display:block;font:700 32px/1.1 Lexend,sans-serif;white-space:nowrap}.figs span{font-size:14px;color:var(--mut)}
+h2{font:700 24px/1.15 Lexend,sans-serif;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.hm{border-collapse:collapse;font-size:13px;width:100%}
+.hm th,.hm td{padding:0;text-align:center;border-bottom:1px solid var(--line)}
+.hm th{font-weight:600;color:var(--mut);padding:6px 2px}
+.hm .nm{text-align:left;padding:6px 12px;white-space:nowrap;font-weight:500;font-size:14px;min-width:150px}
+.hm .nm small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.hm .lv{border-left:2px solid var(--line)}
+.cell{display:block;width:26px;height:26px;margin:3px auto;border-radius:5px;background:var(--soft)}
+.s-C{background:var(--green)}.s-c{background:color-mix(in srgb,var(--green) 45%,var(--bg))}.s-X{background:var(--red)}.s-x{background:color-mix(in srgb,var(--red) 45%,var(--bg))}
+.slow{box-shadow:inset 0 0 0 3px var(--ink)}
+.sc{font-weight:600;white-space:nowrap;padding:0 10px!important;font-variant-numeric:tabular-nums}
+.pct td{font-size:12px;font-weight:600;padding:6px 0;color:var(--mut)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.key span{display:flex;gap:6px;align-items:center}.key i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:34px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar .t{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--purple)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.mq{border-bottom:1px solid var(--line);padding:10px 0}.mq b{font-weight:600}.mq p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mut)}
+table.st{border-collapse:collapse;width:100%;font-size:14px}
+.st th,.st td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}.st th{color:var(--mut);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+details{margin-top:30px}summary{cursor:pointer;font-weight:600;font-size:17px}
+@media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table.st{font-size:13px}.st th,.st td{padding:6px 4px}.cell{width:20px;height:20px}}
+</style>
+</head><body>
+
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Drills Teacher Dashboard</h1>
+    <p class="lede">Paste the results codes your students turn in from Desmos SAT Drills. You'll see who's done what, which questions the class missed, and which Desmos moves to reteach.</p>
+    <span class="pill" id="store">Connecting…</span>
+  </div>
+  <div class="paste">
+    <label for="in">Paste results codes</label>
+    <textarea id="in" rows="5" placeholder="Paste one code or a whole block of text: a Google Form export, Classroom comments, an email. Every code in it is found."></textarea>
+    <div class="acts"><button class="btn" id="add">Add to dashboard</button><button class="btn ghost" id="demo">Try sample codes</button><span class="msg" id="addm"></span></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="filters" id="filters"></div>
+  <div id="view"></div>
+  <details id="mg"><summary>Manage students and export</summary>
+    <div class="acts" style="margin:12px 0"><button class="btn ghost sm" id="csv">Download CSV</button><span class="msg" id="csvm"></span></div>
+    <div class="scroll" style="border:0"><table class="st" id="st"></table></div>
+  </details>
+</div></main>
+
+<script>
+{
+const QN=[
+['L1 Q1','System of two lines, x + y','Intersect'],['L1 Q2','Positive root of 2x² + 3x − 20','Zeros'],['L1 Q3','Maximum of −2x² + 12x − 7','Vertex'],['L1 Q4','Solutions of x³ − 4x = 1','Count crossings'],['L1 Q5','√(x + 7) = x − 5 (extraneous root)','Intersect'],['L1 Q6','Linear f from two values, f(10)','Regression'],['L1 Q7','Depreciation below $500','Intersect'],['L1 Q8','Point in system of inequalities','Shade'],
+['L2 Q1','k for a system with no solution','Slider'],['L2 Q2','Quadratic through 3 points, f(5)','Regression'],['L2 Q3','Line tangent to parabola, k','Slider'],['L2 Q4','Radius from general circle equation','Intersect'],['L2 Q5','c so parabola has no x-intercepts','Slider'],['L2 Q6','Exponential model from table, N(7)','Regression'],['L2 Q7','Integers with |2x − 5| < 7','Intersect'],['L2 Q8','Minimum of g(x) = f(x − 1) + 5','Define f(x)'],
+['L3 Q1','k when roots differ by 6','Slider'],['L3 Q2','Solutions of 2ˣ = x² (hidden root)','Count crossings'],['L3 Q3','Line tangent to circle, k','Slider'],['L3 Q4','Parabola from vertex and point, y-intercept','Regression'],['L3 Q5','When two exponential models are equal','Intersect'],['L3 Q6','a + b for infinitely many solutions','Slider'],['L3 Q7','Mean change when outlier removed','Lists'],['L3 Q8','Vertex of g(x) = f(2x)','Define f(x)']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ck(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return (h%65536).toString(16).padStart(4,'0')}
+function b64(j){return btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decode(b){try{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/'));const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));
+ if(j.v!==1||typeof j.n!='string'||typeof j.c!='string'||typeof j.r!='string'||!/^[-cCxX0-9,|]+$/.test(j.r)||!j.n.trim())return null;
+ return {n:j.n.trim().slice(0,40),c:(j.c.trim()||'No class').slice(0,24),ts:+j.ts||0,r:j.r}}catch(e){return null}}
+function parseR(r){const L=r.split('|');const out=[];for(let l=0;l<3;l++){const a=(L[l]||'').split(',');for(let k=0;k<8;k++){const v=a[k]||'-';out.push(v=='-'?null:{s:v[0],t:+v.slice(1)||0})}}return out}
+const key=(c,n)=>(c+'~'+n).toLowerCase().replace(/[^a-z0-9~]+/g,'-').slice(0,80)||'x';
+let DATA={},mode='local',col=null,filt='All',loaded=false;
+try{DATA=JSON.parse(localStorage.getItem('dsd-teacher')||'{}')||{}}catch(e){DATA={}}
+const saveLocal=()=>{try{localStorage.setItem('dsd-teacher',JSON.stringify(DATA))}catch(e){}};
+function status(){$('store').textContent=mode=='db'?'Saved to your Claude account · only you can see your students':mode=='local'?'Saved in this browser only · other teachers see their own dashboard':'Connecting…'}
+async function put(k,v){DATA[k]=v;if(mode=='db'){try{await col.doc(k).set(v)}catch(e){toLocal()}}saveLocal()}
+async function del(k){delete DATA[k];if(mode=='db'){try{await col.doc(k).delete()}catch(e){toLocal()}}saveLocal()}
+function toLocal(){mode='local';status()}
+$('add').onclick=async()=>{const txt=$('in').value,re=/DSD-([A-Za-z0-9_-]+)-([0-9a-f]{4})/g;let m,add=0,upd=0,bad=0,old=0;const seen=new Set();
+ while((m=re.exec(txt))){if(m[2]!==ck(m[1])){bad++;continue}const d=decode(m[1]);if(!d){bad++;continue}
+  const k=key(d.c,d.n);if(seen.has(k)&&DATA[k]&&DATA[k].ts>=d.ts){old++;continue}seen.add(k);
+  if(DATA[k]){if(DATA[k].ts>=d.ts){old++;continue}upd++}else add++;await put(k,d)}
+ const parts=[];if(add)parts.push(add+' student'+(add>1?'s':'')+' added');if(upd)parts.push(upd+' updated');if(old)parts.push(old+' older code'+(old>1?'s':'')+' skipped');if(bad)parts.push(bad+' code'+(bad>1?'s':'')+' unreadable (check for missing characters)');
+ $('addm').textContent=parts.length?parts.join(' · ')+'.':'No results codes found. Codes start with DSD-.';if(add||upd)$('in').value='';render()};
+$('demo').onclick=()=>{let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ const names=['Sample: Ava R.','Sample: Ben K.','Sample: Chloe M.','Sample: Dev P.','Sample: Ella S.','Sample: Finn T.'];const hard=[.9,.85,.8,.7,.85,.9,.75,.85,.75,.7,.6,.7,.65,.8,.6,.65,.55,.35,.5,.6,.55,.6,.85,.5];
+ $('in').value=names.map((n,i)=>{const skill=.75+i*.05,lv=i<2?2:3;const r=[0,1,2].map(l=>Array.from({length:8},(_,k)=>{if(l>=lv)return '-';const p=hard[l*8+k]*skill+.1,ok=rnd()<p,h=rnd()<.2;return (h?(ok?'c':'x'):(ok?'C':'X'))+Math.round(30+rnd()*70+l*12)}).join(',')).join('|');
+  const b=b64(JSON.stringify({v:1,n:n,c:'Sample class',ts:Date.now()-i*3600e3,r}));return 'DSD-'+b+'-'+ck(b)}).join('\n');$('addm').textContent='Sample codes pasted. Press Add to see them. Remove them later under Manage students.'};
+function render(){
+ const all=Object.entries(DATA).map(([k,v])=>({k,...v,q:parseR(v.r)}));
+ const classes=[...new Set(all.map(s=>s.c))].sort();if(filt!='All'&&!classes.includes(filt))filt='All';
+ $('filters').innerHTML=classes.length>1?['All',...classes].map(c=>`<button class="chip" aria-pressed="${c==filt}" data-c="${esc(c)}">${esc(c)}${c=='All'?'':' ('+all.filter(s=>s.c==c).length+')'}</button>`).join(''):'';
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filt=b.dataset.c;render()});
+ const S=all.filter(s=>filt=='All'||s.c==filt).sort((a,b)=>a.c.localeCompare(b.c)||a.n.localeCompare(b.n));
+ $('mg').hidden=!all.length;
+ if(!S.length){$('view').innerHTML=`<div class="empty"><h2 style="color:var(--ink)">No students yet</h2><p>Ask students to press <b>Make my results code</b> at the bottom of the drills page and turn it in. Paste the codes above. Press <b>Try sample codes</b> to see how the dashboard looks with a class.</p></div>`;$('st').innerHTML='';return}
+ const ans=S.flatMap(s=>s.q.filter(Boolean)),slow=ans.filter(a=>a.t>95).length;
+ const lvScore=(s,l)=>{const a=s.q.slice(l*8,l*8+8).filter(Boolean);return a.length?{ok:a.filter(x=>x.s=='C'||x.s=='c').length,n:a.length}:null};
+ const avgL=l=>{const v=S.map(s=>lvScore(s,l)).filter(Boolean);return v.length?(v.reduce((a,x)=>a+x.ok/x.n,0)/v.length*100).toFixed(0)+'%':'–'};
+ const qs=QN.map((q,i)=>{const a=S.map(s=>s.q[i]).filter(Boolean);return {i,q,n:a.length,ok:a.filter(x=>x.s=='C'||x.s=='c').length,t:a.length?Math.round(a.reduce((p,x)=>p+x.t,0)/a.length):0}});
+ const worst=qs.filter(x=>x.n).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.t-a.t);
+ const w=worst[0];const head=w?`Most missed: ${esc(w.q[0])}, ${esc(w.q[1])} (${Math.round(w.ok/w.n*100)}% correct)`:'Class results';
+ const mv={};qs.forEach(x=>{const m=x.q[2];mv[m]=mv[m]||{n:0,miss:0};mv[m].n+=x.n;mv[m].miss+=x.n-x.ok});
+ const mvs=Object.entries(mv).filter(([,v])=>v.n).map(([k,v])=>[k,v.miss/v.n]).sort((a,b)=>b[1]-a[1]);
+ const cell=a=>a?`<span class="cell s-${a.s}${a.t>95?' slow':''}" title="${a.s.toUpperCase()=='C'?'Correct':'Missed'}${a.s==a.s.toLowerCase()?', used hint':''}, ${a.t} s"></span>`:'<span class="cell" title="Not attempted"></span>';
+ const sc=s=>[0,1,2].map(l=>{const v=lvScore(s,l);return `<td class="sc${l==0?' lv':''}">${v?v.ok+'/'+v.n:'–'}</td>`}).join('');
+ $('view').innerHTML=`<div class="figs"><div><b>${S.length}</b><span>students${filt=='All'?'':' in '+esc(filt)}</span></div><div><b>${avgL(0)}</b><span>Level 1 average</span></div><div><b>${avgL(1)}</b><span>Level 2 average</span></div><div><b>${avgL(2)}</b><span>Level 3 average</span></div><div><b>${ans.length?Math.round(slow/ans.length*100)+'%':'–'}</b><span>of answers over 95 s pace</span></div></div>
+ <h2>${head}</h2><p class="sub">Each square is one student's first try on one question. Hover a square for the time.</p>
+ <div class="scroll"><table class="hm"><thead><tr><th class="nm">Student</th>${QN.map((q,i)=>`<th class="${i%8==0?'lv':''}" title="${esc(q[1])}">${i%8==0?'L'+(i/8+1)+'·':''}${i%8+1}</th>`).join('')}<th class="lv">L1</th><th>L2</th><th>L3</th></tr></thead>
+ <tbody>${S.map(s=>`<tr><td class="nm">${esc(s.n)}<small>${esc(s.c)} · ${s.ts?new Date(s.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</small></td>${s.q.map((a,i)=>`<td class="${i%8==0?'lv':''}">${cell(a)}</td>`).join('')}${sc(s)}</tr>`).join('')}
+ <tr class="pct"><td class="nm">% correct</td>${qs.map(x=>`<td class="${x.i%8==0?'lv':''}" style="color:${x.n&&x.ok/x.n<.6?'var(--red)':'inherit'}">${x.n?Math.round(x.ok/x.n*100):'–'}</td>`).join('')}<td class="lv"></td><td></td><td></td></tr></tbody></table></div>
+ <div class="key"><span><i class="s-C"></i>Correct</span><span><i class="s-c"></i>Correct with hint</span><span><i class="s-X"></i>Missed</span><span><i class="s-x"></i>Missed with hint</span><span><i style="background:var(--soft)"></i>Not tried</span><span><i style="background:var(--soft);box-shadow:inset 0 0 0 3px var(--ink)"></i>Over 95 s</span></div>
+ <div class="two"><section><h2>Desmos moves to reteach</h2><p class="sub">Share of attempts missed, by the move each question practices.</p>${mvs.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${Math.max(2,v*100)}%"></i></span><b>${Math.round(v*100)}%</b></div>`).join('')}</section>
+ <section><h2>Questions to go over in class</h2><p class="sub">Lowest percent correct, slowest first on ties.</p>${worst.slice(0,5).map(x=>`<div class="mq"><b>${esc(x.q[0])} · ${esc(x.q[1])}</b><p>${Math.round(x.ok/x.n*100)}% correct of ${x.n} · average ${x.t} s · move: ${esc(x.q[2])}</p></div>`).join('')}</section></div>`;
+ $('st').innerHTML=`<thead><tr><th>Student</th><th>Class</th><th>Last code</th><th>Answered</th><th></th></tr></thead><tbody>${S.map(s=>`<tr><td>${esc(s.n)}</td><td>${esc(s.c)}</td><td class="num">${s.ts?new Date(s.ts).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'–'}</td><td class="num">${s.q.filter(Boolean).length}/24</td><td><button class="btn ghost sm" data-k="${esc(s.k)}">Remove</button></td></tr>`).join('')}</tbody>`;
+ document.querySelectorAll('#st button').forEach(b=>b.onclick=async()=>{if(b.dataset.c){await del(b.dataset.k);render()}else{b.dataset.c=1;b.textContent='Tap to confirm'}});
+}
+$('csv').onclick=async()=>{const rows=[['Student','Class','Last code','L1','L2','L3',...QN.map(q=>q[0])]];
+ Object.values(DATA).forEach(s=>{const q=parseR(s.r);const lv=l=>{const a=q.slice(l*8,l*8+8).filter(Boolean);return a.length?a.filter(x=>x.s=='C'||x.s=='c').length+'/'+a.length:''};
+  rows.push([s.n,s.c,s.ts?new Date(s.ts).toLocaleString():'',lv(0),lv(1),lv(2),...q.map(a=>a?((a.s=='C'||a.s=='c')?'correct':'missed')+(a.s==a.s.toLowerCase()?' (hint)':'')+' '+a.t+'s':'')])});
+ const csv=rows.map(r=>r.map(v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(',')).join('\n');
+ const dl=await window.claude?.use?.('downloads');
+ if(dl){try{await dl.save({filename:'desmos-drills-results.csv',data:csv});$('csvm').textContent=''}catch(e){$('csvm').textContent='Download was cancelled or blocked.'}return}
+ try{const u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='desmos-drills-results.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);$('csvm').textContent=''}catch(e){$('csvm').textContent='Download was blocked.'}};
+status();render();
+(async()=>{const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
+ if(!db||!user){toLocal();return}
+ let id;try{id=await user.id()}catch(e){}if(!id){toLocal();return}
+ col=db.collection('data/users/'+id);
+ const tm=setTimeout(()=>{if(!loaded)toLocal()},10000);let merged=false;
+ col.onSnapshot(async snap=>{clearTimeout(tm);loaded=true;mode='db';status();
+  const remote={};snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.r=='string')remote[d.id]={n:v.n,c:v.c,ts:v.ts,r:v.r}});
+  if(!snap.metadata.fromCache&&!merged){merged=true;for(const [k,v] of Object.entries(DATA)){if(!remote[k]||remote[k].ts<v.ts){try{await col.doc(k).set(v);remote[k]=v}catch(e){toLocal();return}}}}
+  DATA=remote;saveLocal();render()},()=>{clearTimeout(tm);toLocal()});
+})();
+}
+</script>
+
+</body></html>
